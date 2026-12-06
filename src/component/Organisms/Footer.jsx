@@ -1,18 +1,13 @@
 import styled from "styled-components";
 
 const FooterWrapper = styled.footer`
-  background: #0f172a;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  padding: 1.6rem 2rem;
-  text-align: center;
-  color: #64748b;
-  font-size: 0.8rem;
+  background: #f8fafc; color: #64748b; border-top: 1px solid #e2e8f0; padding: 24px; text-align: center; font-size: .75rem;
 `;
 
 const Footer = () => {
   return (
     <FooterWrapper>
-      © 2025 이수호. All rights reserved.
+      © {new Date().getFullYear()} 이수호. All rights reserved.
     </FooterWrapper>
   );
 };

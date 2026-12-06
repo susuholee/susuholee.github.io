@@ -9,7 +9,7 @@ const Card = styled.div`
 `;
 
 const Title = styled.h3`
-  color: #3D7EAA;
+  color: #b74b2b;
   margin-bottom: 0.5rem;
 `;
 

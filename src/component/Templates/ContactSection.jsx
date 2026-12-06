@@ -1,82 +1,39 @@
+import { useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
 import { FiMail, FiExternalLink } from "react-icons/fi";
 
 const Section = styled.section`
-  background: #0f172a;
+background: #fff;
 `;
 
 const Inner = styled.div`
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 7rem 2rem;
-  text-align: center;
+max-width: 1280px; margin: auto; padding: 100px 48px 72px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px 80px; align-items: start; @media(max-width: 850px) { grid-template-columns: 1fr; padding: 64px 24px; gap: 24px; }
 `;
 
 const SectionLabel = styled.p`
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  margin-bottom: 0.8rem;
+  font-size: .72rem; letter-spacing: .16em; color: #2563eb; margin-bottom: 28px;
 `;
 
 const Heading = styled.h2`
-  font-size: 2.6rem;
-  font-weight: 800;
-  color: #f1f5f9;
-  margin-bottom: 1.2rem;
-  line-height: 1.25;
-
-  @media (max-width: 768px) { font-size: 2rem; }
+font-size: clamp(2.5rem,4vw,4rem); line-height: 1.25; font-weight: 700; letter-spacing: -.06em; color: #18181b; margin-bottom: 24px;
 `;
 
 const SubText = styled.p`
-  font-size: 1rem;
-  color: #94a3b8;
-  line-height: 1.75;
-  margin-bottom: 3.5rem;
+  color: #64748b; line-height: 1.8; margin-bottom: 48px;
 `;
 
 const CardRow = styled.div`
-  display: flex;
-  gap: 1.2rem;
-  justify-content: center;
-  flex-wrap: wrap;
+display: flex; flex-direction: column; border-top: 1px solid #e5e7eb;
 `;
 
 const ContactCard = styled(motion.a)`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.4rem 2rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  text-decoration: none;
-  transition: all 0.25s ease;
-  min-width: 220px;
-
-  &:hover {
-    background: rgba(61,126,170,0.1);
-    border-color: rgba(61,126,170,0.35);
-    transform: translateY(-4px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.3);
-  }
+display: flex; gap: 20px; align-items: center; padding: 24px 8px; border-bottom: 1px solid #e5e7eb; color: #18181b; transition: background .2s; &::after { content: "↗"; margin-left: auto; color: #64748b; font-size: 1.4rem; } &:hover { background: #f8fafc; }
 `;
 
 const IconWrap = styled.div`
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(61,126,170,0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #3D7EAA;
-  flex-shrink: 0;
+  color: #2563eb; font-size: 1.2rem; flex-shrink: 0;
 `;
 
 const CardInfo = styled.div`
@@ -84,32 +41,37 @@ const CardInfo = styled.div`
 `;
 
 const CardLabel = styled.p`
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #64748b;
-  margin-bottom: 0.2rem;
+  color: #64748b; font-size: .65rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 5px;
 `;
 
 const CardValue = styled.p`
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #e2e8f0;
+  font-size: .9rem; color: #334155; font-weight: 600; overflow-wrap: anywhere;
 `;
 
+const CopyButton = styled.button`
+justify-self: start; margin-top: 0; padding: 12px 20px; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; background: white; cursor: pointer; &:hover { border-color: #a21caf; color: #a21caf; }
+`;
 const ContactSection = () => {
+  const [copyStatus, setCopyStatus] = useState("");
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText("akakak695@naver.com");
+      setCopyStatus("이메일 주소를 복사했습니다.");
+    } catch {
+      setCopyStatus("복사할 수 없습니다. 위 이메일 주소를 선택해 복사해 주세요.");
+    }
+  };
   return (
-    <Section id="contact">
+    <Section id="contact" tabIndex={-1}>
       <Inner>
-        <SectionLabel>Contact</SectionLabel>
+        <div><SectionLabel>04 / CONTACT</SectionLabel>
         <Heading>
-          함께 일하고 싶다면<br />연락해요
+          다음 이야기는,<br />함께 만들어요.
         </Heading>
         <SubText>
           새로운 기회와 협업을 언제나 환영합니다.<br />
           아래 채널로 편하게 연락주세요.
-        </SubText>
+        </SubText></div>
 
         <CardRow>
           <ContactCard
@@ -158,6 +120,8 @@ const ContactSection = () => {
             </CardInfo>
           </ContactCard>
         </CardRow>
+        <CopyButton onClick={copyEmail}>이메일 주소 복사</CopyButton>
+        <p role="status" style={{ minHeight: 28, marginTop: 12, color: "#64748b", fontSize: ".85rem" }}>{copyStatus}</p>
       </Inner>
     </Section>
   );

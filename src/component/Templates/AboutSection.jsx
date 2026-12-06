@@ -6,73 +6,31 @@ const Section = styled.section`
 `;
 
 const Inner = styled.div`
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 7rem 2rem;
+max-width: 1280px; margin: auto; padding: 100px 48px; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0,1.3fr); gap: 80px; align-items: start; @media(max-width: 850px) { grid-template-columns: 1fr; gap: 32px; padding: 64px 24px; }
 `;
 
 const SectionLabel = styled.p`
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  margin-bottom: 0.7rem;
+  font-size: .72rem; font-weight: 700; letter-spacing: .16em; color: #2563eb; margin-bottom: 14px;
 `;
 
 const Heading = styled.h2`
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 3.5rem;
-  text-align: center;
+font-size: clamp(2rem,3.5vw,3rem); line-height: 1.35; letter-spacing: -.05em; color: #18181b; word-break: keep-all;
 `;
 
 const Flex = styled.div`
-  display: flex;
-  gap: 1.6rem;
-
-  @media (max-width: 900px) {
-    flex-direction: column;
-  }
+display: flex; flex-direction: column;
 `;
 
 const Card = styled(motion.div)`
-  flex: 1;
-  background: #fff;
-  border-radius: 20px;
-  padding: 2.4rem;
-  border: 1px solid #e2e8f0;
-  border-top: 3px solid #3D7EAA;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-
-  &:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 48px rgba(61,126,170,0.1);
-  }
+position: relative; padding: 32px 0 32px 56px; border-top: 1px solid #e5e7eb; &:last-child { border-bottom: 1px solid #e5e7eb; } &::before { content: attr(data-number); position: absolute; left: 0; top: 32px; color: #94a3b8; font-size: .8rem; font-weight: 600; }
 `;
 
 const Eyebrow = styled.span`
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  background: rgba(61,126,170,0.08);
-  padding: 0.25rem 0.8rem;
-  border-radius: 999px;
-  margin-bottom: 1rem;
+  display: inline-block; font-size: .7rem; color: #64748b; font-weight: 700; letter-spacing: .06em; margin-bottom: 12px;
 `;
 
 const Title = styled.h3`
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin-bottom: 0.75rem;
-  line-height: 1.45;
+font-size: 1.15rem; color: #18181b; line-height: 1.5; letter-spacing: -.03em; margin-bottom: 14px;
 `;
 
 const Summary = styled.p`
@@ -90,6 +48,7 @@ const Description = styled.p`
   white-space: pre-line;
 `;
 
+const IntroRail = styled.div`position: sticky; top: 120px; @media(max-width: 850px) { position: static; }`;
 const AboutSection = () => {
   const items = [
     {
@@ -122,15 +81,17 @@ const AboutSection = () => {
   ];
 
   return (
-    <Section id="about">
+    <Section id="about" tabIndex={-1}>
       <Inner>
-        <SectionLabel>About Me</SectionLabel>
-        <Heading>저는 이런 AI 융합 크리에이터가 되고 싶습니다</Heading>
+        <IntroRail><SectionLabel>02 / ABOUT</SectionLabel>
+        <Heading>기술과 감각 사이,<br />저만의 방식으로 만듭니다.</Heading></IntroRail>
 
         <Flex>
           {items.map((item, idx) => (
             <Card
               key={idx}
+              data-number={`0${idx + 1}`}
+              whileHover={{ x: 4 }}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}

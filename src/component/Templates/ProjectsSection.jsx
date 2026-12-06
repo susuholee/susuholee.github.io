@@ -1,6 +1,7 @@
 import styled from "styled-components";
-import { useState, useEffect } from "react";
-import { FaGithub, FaChevronLeft, FaChevronRight, FaVolumeMute, FaVolumeUp } from "react-icons/fa";
+import { motion } from "framer-motion";
+import { Children, isValidElement, useState, useRef } from "react";
+import { FaGithub, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { FiExternalLink } from "react-icons/fi";
 
 import {
@@ -31,139 +32,55 @@ import footfallVideo from "../../assets/footfall.mp4";
 /* ================= Slider ================= */
 
 const SliderWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  height: 230px;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #111;
-`;
-
-const Slide = styled.div`
-  position: absolute;
-  inset: 0;
-  opacity: ${({ active }) => (active ? 1 : 0)};
-  transition: opacity 0.6s ease;
+position: relative; width: 100%; aspect-ratio: 16/10; overflow: hidden; border-radius: 8px; background: #f1f5f9;
 `;
 
 const Arrow = styled.button`
   position: absolute;
   top: 50%;
-  ${({ left }) => (left ? "left: 0.75rem" : "right: 0.75rem")};
+  ${({ $left }) => ($left ? "left: 0.5rem" : "right: 0.5rem")};
   transform: translateY(-50%);
-  background: rgba(0,0,0,0.5);
-  border: none;
-  color: #fff;
-  width: 32px;
-  height: 32px;
+  background: rgba(15,23,42,.85);
+  border: 1px solid #64748b;
+  color: white;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.2s;
-  z-index: 2;
-
-  &:hover { background: rgba(0,0,0,0.75); }
-`;
-
-const VideoWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  height: 100%;
-`;
-
-const MuteButton = styled.button`
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  border-radius: 50%;
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  cursor: pointer;
-  z-index: 5;
-  transition: background 0.2s, transform 0.2s;
-
-  &:hover {
-    background: rgba(0, 0, 0, 0.8);
-    transform: scale(1.1);
-  }
-`;
-
-const SlideMedia = ({ src }) => {
-  const isVideo = src.endsWith(".mp4");
-  const [muted, setMuted] = useState(true);
-
-  if (!isVideo) {
-    return <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} />;
-  }
-
-  return (
-    <VideoWrapper>
-      <video
-        src={src}
-        autoPlay
-        muted={muted}
-        loop
-        playsInline
-        style={{ width: "100%", height: "100%", objectFit: "contain" }}
-      />
-      <MuteButton onClick={() => setMuted(!muted)}>
-        {muted ? <FaVolumeMute size={16} /> : <FaVolumeUp size={16} />}
-      </MuteButton>
-    </VideoWrapper>
-  );
-};
-
-const DotRow = styled.div`
-  position: absolute;
-  bottom: 0.6rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 5px;
-  z-index: 2;
-`;
-
-const Dot = styled.div`
-  width: ${({ active }) => (active ? "18px" : "6px")};
-  height: 6px;
-  border-radius: 999px;
-  background: ${({ active }) => (active ? "#c97d4a" : "rgba(255,255,255,0.4)")};
-  transition: all 0.3s ease;
+  display: grid;
+  place-items: center;
+  &:hover { background: #a21caf; }
 `;
 
 const ModernSlider = ({ slides }) => {
   const [index, setIndex] = useState(0);
-  const next = () => setIndex((i) => (i + 1) % slides.length);
-  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % slides.length);
-    }, 5000);
-    return () => clearInterval(id);
-  }, [slides.length]);
-
+  const touchStart = useRef(null);
+  const move = (step) => setIndex((i) => (i + step + slides.length) % slides.length);
+  const src = slides[index].image;
+  const isVideo = src.endsWith(".mp4");
   return (
-    <SliderWrapper>
-      {slides.map((s, i) => (
-        <Slide key={i} active={i === index}>
-          <SlideMedia src={s.image} />
-        </Slide>
-      ))}
-      <Arrow left onClick={prev}><FaChevronLeft size={12} /></Arrow>
-      <Arrow onClick={next}><FaChevronRight size={12} /></Arrow>
-      <DotRow>
-        {slides.map((_, i) => <Dot key={i} active={i === index} />)}
-      </DotRow>
-    </SliderWrapper>
+    <div role="region" aria-label="프로젝트 미리보기">
+      <SliderWrapper
+        onTouchStart={(e) => { touchStart.current = e.touches[0].clientX; }}
+        onTouchEnd={(e) => {
+          if (!isVideo && touchStart.current !== null) {
+            const delta = touchStart.current - e.changedTouches[0].clientX;
+            if (Math.abs(delta) > 50) move(delta > 0 ? 1 : -1);
+          }
+          touchStart.current = null;
+        }}
+      >
+        {isVideo ? <video key={src} src={src} controls playsInline preload="metadata" aria-label="프로젝트 영상" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+          : <img key={src} src={src} loading="lazy" alt={`프로젝트 실행 화면 ${index + 1}`} style={{ width: "100%", height: "100%", objectFit: "contain" }} />}
+        {slides.length > 1 && <>
+          <Arrow $left onClick={() => move(-1)} aria-label="이전 화면"><FaChevronLeft /></Arrow>
+          <Arrow onClick={() => move(1)} aria-label="다음 화면"><FaChevronRight /></Arrow>
+        </>}
+      </SliderWrapper>
+      {slides.length > 1 && <div style={{ display: "flex", justifyContent: "center", gap: 4, marginTop: 8 }}>
+        {slides.map((_, i) => <button key={i} onClick={() => setIndex(i)} aria-label={`${i + 1}번 화면 보기`} aria-pressed={index === i} style={{ width: 44, height: 32, border: 0, borderRadius: 8, cursor: "pointer", color: index === i ? "white" : "#475569", background: index === i ? "#a21caf" : "#f1f5f9" }}>{i + 1}</button>)}
+      </div>}
+    </div>
   );
 };
 
@@ -174,70 +91,62 @@ const Section = styled.section`
 `;
 
 const Inner = styled.div`
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 7rem 2rem;
+max-width: 1280px; margin: auto; padding: 88px 48px 100px; @media(max-width: 700px) { padding: 64px 24px; }
 `;
 
 const SectionLabel = styled.p`
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  margin-bottom: 0.7rem;
+  font-size: .72rem; letter-spacing: .16em; font-weight: 700; color: #2563eb; margin-bottom: 14px;
 `;
 
 const Heading = styled.h2`
-  text-align: center;
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: #0f172a;
-  margin-bottom: 4rem;
+font-size: clamp(2rem,3.5vw,3rem); line-height: 1.3; letter-spacing: -.05em; color: #18181b; margin-bottom: 14px;
 `;
 
-const ProjectList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0;
+const ProjectListLayout = styled.div`
+display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px; align-items: start; @media(max-width: 800px) { grid-template-columns: 1fr; }
 `;
 
-const ProjectCard = styled.div`
-  display: ${({ show }) => (show ? "grid" : "none")};
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  padding: 3.5rem 0;
-  border-top: 1px solid #e2e8f0;
-
-  &:last-child { border-bottom: 1px solid #e2e8f0; }
-
-  @media (max-width: 900px) {
-    display: ${({ show }) => (show ? "grid" : "none")};
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding: 2.5rem 0;
-  }
+const CardLayout = styled(motion.article)`
+min-width: 0; padding: 0 0 24px; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; background: white; transition: box-shadow .25s; &:hover { box-shadow: 0 12px 32px #0f172a0a; } > div:not([role="region"]), > details { margin-left: 24px; margin-right: 24px; } > div[role="region"] { padding: 12px 12px 0; }
 `;
+
+const ProjectCard = ({ children }) => {
+  const [left, right] = Children.toArray(children);
+  const items = Children.toArray(left.props.children);
+  const media = items.filter((item) => item.type === ModernSlider);
+  const info = items.filter((item) => item.type === InfoCard);
+  const text = items.filter((item) => item.type !== ModernSlider && item.type !== InfoCard);
+  const title = items.find((item) => item.type === TitleWrapper);
+  return <CardLayout initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .08 }} transition={{ duration: .45 }}>
+    {media.length ? media : <ProjectCover aria-hidden="true"><span>DESIGN & DEVELOPMENT</span><strong>{readText(title)}</strong><i>↗</i></ProjectCover>}
+    <Left>{text}</Left>
+    {info.length > 0 && <StackDetails><summary>사용 기술 보기 <span>＋</span></summary>{info}</StackDetails>}
+    {right}
+  </CardLayout>;
+};
+
+const ProjectCover = styled.div`
+aspect-ratio: 16/10; padding: 32px; background: #f1f5f9; display: flex; flex-direction: column; justify-content: space-between; margin: 12px 12px 0 !important; border-radius: 8px; span { color: #64748b; font-size: .65rem; letter-spacing: .1em; } strong { color: #334155; font-size: 2rem; line-height: 1.2; letter-spacing: -.05em; } i { align-self: flex-end; font-size: 2rem; font-style: normal; }
+`;
+const StackDetails = styled.details`
+  border-top: 1px solid #e2e8f0; margin: 18px 0 12px; padding-top: 14px;
+  summary { cursor: pointer; font-size: .78rem; color: #64748b; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  summary span { transition: transform .2s; }
+  &[open] summary span { transform: rotate(45deg); }
+`;
+
 
 const Left = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+  display: flex; flex-direction: column; gap: 12px; margin-top: 22px;
 `;
 
-const Right = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.3rem;
+const RightLayout = styled.div`
+  display: flex; flex-direction: column; gap: 14px;
 `;
 
 const ProjectNum = styled.span`
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.15em;
-  color: #c97d4a;
-  text-transform: uppercase;
+  font-size: .65rem; font-weight: 700; letter-spacing: .12em; color: #2563eb; text-transform: uppercase;
 `;
 
 const TitleWrapper = styled.div`
@@ -253,9 +162,7 @@ const ProjectLogo = styled.img`
 `;
 
 const Title = styled.h3`
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: #0f172a;
+  font-size: 1.5rem; font-weight: 750; letter-spacing: -.04em; color: #18181b; line-height: 1.3;
 `;
 
 const MetaInfo = styled.div`
@@ -265,13 +172,7 @@ const MetaInfo = styled.div`
 `;
 
 const MetaChip = styled.span`
-  font-size: 0.75rem;
-  padding: 3px 10px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  color: #64748b;
-  font-weight: 500;
+  font-size: .68rem; padding: 3px 8px; background: #f1f5f9; border-radius: 5px; color: #64748b;
 `;
 
 const Description = styled.p`
@@ -281,10 +182,7 @@ const Description = styled.p`
 `;
 
 const InfoCard = styled.div`
-  padding: 1rem 1.2rem;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  padding: 16px 0 0;
 `;
 
 const TechStack = styled.ul`
@@ -306,14 +204,7 @@ const TechStack = styled.ul`
 `;
 
 const SummaryBox = styled.div`
-  padding: 1.2rem 1.4rem;
-  background: #fff;
-  border-left: 4px solid #3D7EAA;
-  border-radius: 0 12px 12px 0;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: #374151;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  padding: 16px; border-left: 3px solid #2563eb; background: #ffffff; font-size: .85rem; color: #64748b; line-height: 1.8;
 `;
 
 const SectionTitle = styled.h4`
@@ -321,7 +212,7 @@ const SectionTitle = styled.h4`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #3D7EAA;
+  color: #2563eb;
 `;
 
 const BulletList = styled.ul`
@@ -346,35 +237,14 @@ const ProblemSolution = styled.div`
 `;
 
 const ButtonGroup = styled.div`
-  display: flex;
-  gap: 0.6rem;
-  margin-top: auto;
-  padding-top: 0.5rem;
+  display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px;
 `;
 
 const LinkButton = styled.a`
-  flex: 1;
-  padding: 0.55rem;
-  border-radius: 10px;
-  border: 1.5px solid #cbd5e1;
-  color: #475569;
-  text-align: center;
-  text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: all 0.22s ease;
-
-  &:hover {
-    background: #3D7EAA;
-    border-color: #3D7EAA;
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(61,126,170,0.25);
-  }
+  min-width: 90px; flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 10px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: .8rem; font-weight: 650;
+  color: #475569; background: #f8fafc; transition: background .2s, color .2s, transform .2s;
+  &:hover { background: #a21caf; color: white; transform: translateY(-2px); }
 `;
 
 const StackTitle = styled.h4`
@@ -395,21 +265,23 @@ const PromptTab = styled.div`
   border-bottom: 1px solid #e5e5e5;
 `;
 
-const PromptTabItem = styled.div`
+const PromptTabItem = styled.button`
+  border: 0;
+  font-family: inherit;
   flex: 1;
   padding: 0.6rem 1rem;
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: ${({ active }) => (active ? '#3D7EAA' : '#a1a1aa')};
-  background: ${({ active }) => (active ? '#fff' : '#f7f7f7')};
+  color: ${({ $active }) => ($active ? '#a21caf' : '#a1a1aa')};
+  background: ${({ $active }) => ($active ? '#fff' : '#f7f7f7')};
   border-right: 1px solid #e5e5e5;
   cursor: pointer;
   transition: color 0.2s;
 
   &:last-child { border-right: none; }
-  &:hover { color: #3D7EAA; }
+  &:hover { color: #a21caf; }
 `;
 
 const PromptContent = styled.div`
@@ -425,47 +297,74 @@ const PromptText = styled.p`
 `;
 
 const TabWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 0.8rem;
-  margin-bottom: 3.5rem;
+display: flex; flex-wrap: wrap; gap: 8px; margin: 0;
 `;
 
 const TabButton = styled.button`
-  padding: 0.55rem 1.5rem;
-  border-radius: 999px;
-  border: 1.5px solid ${({ active }) => (active ? "#3D7EAA" : "#cbd5e1")};
-  background: ${({ active }) => (active ? "#3D7EAA" : "#fff")};
-  color: ${({ active }) => (active ? "#fff" : "#475569")};
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.22s ease;
-
-  &:hover {
-    border-color: #3D7EAA;
-    color: ${({ active }) => (active ? "#fff" : "#3D7EAA")};
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(61,126,170,0.15);
-  }
+  padding: 10px 20px; border-radius: 10px; border: 1px solid ${({ $active }) => $active ? '#a21caf' : '#e2e8f0'};
+  background: ${({ $active }) => $active ? '#a21caf' : 'transparent'}; color: ${({ $active }) => $active ? '#ffffff' : '#64748b'};
+  font-size: .85rem; cursor: pointer; transition: background .2s, transform .2s;
+  &:hover { transform: translateY(-2px); border-color: #a21caf; }
 `;
 
+const Detail = styled.details`
+  border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #f8fafc;
+  summary { cursor: pointer; color: #475569; font-weight: 650; font-size: .82rem; padding: 15px; }
+  &[open] summary { border-bottom: 1px solid #e2e8f0; background: #f1f5f9; }
+  > div { padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+`;
+
+const Right = ({ children }) => {
+  const items = Children.toArray(children);
+  const links = items.filter((child) => child.type === ButtonGroup);
+  const content = items.filter((child) => child.type !== ButtonGroup);
+  return <RightLayout>
+    <Detail><summary>프로젝트 살펴보기 · 기능과 제작 과정</summary><div>{content}</div></Detail>
+    {links}
+  </RightLayout>;
+};
+
+const readText = (node) => Children.toArray(node).map((child) =>
+  isValidElement(child) ? readText(child.props.children) : String(child)
+).join(" ");
+
+const ProjectList = ({ children, query, onReset }) => {
+  const cards = Children.toArray(children).filter((child) => child.props.show && readText(child).toLowerCase().includes(query.trim().toLowerCase()));
+  return <>
+    <p role="status" style={{ color: "#64748b", fontSize: ".85rem", marginBottom: 24 }}>{cards.length}개의 프로젝트</p>
+    {cards.length ? <ProjectListLayout>{cards}</ProjectListLayout> : <div style={{ textAlign: "center", padding: "4rem 1rem", background: "#f8fafc", borderRadius: 16 }}>
+      <p>검색 결과가 없습니다. 다른 프로젝트명이나 기술로 검색해 주세요.</p>
+      <TabButton onClick={onReset} style={{ marginTop: 20 }}>검색과 필터 초기화</TabButton>
+    </div>}
+  </>;
+};
+
+const SearchInput = styled.input`
+width: 100%; max-width: 340px; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; font-size: .85rem; background: white; @media(max-width: 700px) { max-width: none; }
+`;
+
+const Toolbar = styled.div`display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; margin: 24px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; @media(max-width: 700px) { flex-direction: column; align-items: stretch; }`;
+
 const ProjectsSection = ({ projectFilter, setProjectFilter }) => {
+  const [query, setQuery] = useState("");
   const [travelTab, setTravelTab] = useState("design");
 
   return (
-    <Section id="projects">
+    <Section id="projects" tabIndex={-1}>
       <Inner>
-        <SectionLabel>Projects</SectionLabel>
-        <Heading>프로젝트</Heading>
+        <SectionLabel>01 / SELECTED WORK</SectionLabel>
+        <Heading>프로젝트로 소개합니다.</Heading>
+        <p style={{ color: "#64748b", fontSize: ".95rem" }}>웹 서비스부터 AI 영상까지. 관심 있는 작업을 골라 살펴보세요.</p>
 
-        <TabWrapper>
-          <TabButton active={projectFilter === "all"} onClick={() => setProjectFilter("all")}>전체보기</TabButton>
-          <TabButton active={projectFilter === "video"} onClick={() => setProjectFilter("video")}>AI 영상 제작</TabButton>
-          <TabButton active={projectFilter === "web"} onClick={() => setProjectFilter("web")}>웹 개발</TabButton>
+        <Toolbar><TabWrapper>
+          <TabButton aria-pressed={projectFilter === "all"} $active={projectFilter === "all"} onClick={() => setProjectFilter("all")}>전체보기</TabButton>
+          <TabButton aria-pressed={projectFilter === "video"} $active={projectFilter === "video"} onClick={() => setProjectFilter("video")}>AI 영상 제작</TabButton>
+          <TabButton aria-pressed={projectFilter === "web"} $active={projectFilter === "web"} onClick={() => setProjectFilter("web")}>웹 개발</TabButton>
         </TabWrapper>
 
-        <ProjectList>
+        <SearchInput type="search" aria-label="프로젝트 검색" placeholder="프로젝트명, 기능, 기술로 검색" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </Toolbar>
+        <ProjectList query={query} onReset={() => { setQuery(""); setProjectFilter("all"); }}>
 
           {/* 01 - Watch Advertisement */}
           <ProjectCard show={projectFilter === "all" || projectFilter === "video"}>
@@ -600,70 +499,95 @@ const ProjectsSection = ({ projectFilter, setProjectFilter }) => {
           </ProjectCard>
 
 
-          {/* Suho Cafe Automation Platform */}
+          {/* Suho Coffee Automation Platform */}
           <ProjectCard show={projectFilter === "all" || projectFilter === "web"}>
             <Left>
-              <ProjectNum>In Progress — Web Project</ProjectNum>
+              <ProjectNum>10 — AI Automation Platform</ProjectNum>
               <TitleWrapper>
-                <Title>수호카페 통합 자동화 플랫폼</Title>
+                <Title>Suho Coffee · 수호카페 자동화</Title>
               </TitleWrapper>
               <MetaInfo>
-                <MetaChip>09.05 ~ 개발중</MetaChip>
-                <MetaChip>웹 개발</MetaChip>
-                <MetaChip>반응형 웹</MetaChip>
+                <MetaChip>2026.11.01 배포</MetaChip>
+                <MetaChip>개발 완료</MetaChip>
+                <MetaChip>웹 프로젝트</MetaChip>
+                <MetaChip>AI 업무 자동화</MetaChip>
+                <MetaChip>RAG</MetaChip>
               </MetaInfo>
               <Description>
-                Suho Cafe Automation Platform — 사내 권한 관리, 문서 처리,
-                AI 고객 응대와 외부 협업 도구를 하나의 워크플로우로 연결하는 통합 자동화 플랫폼
+                문서 관리, AI 상담, 워크플로우 실행을 하나의 웹 환경으로 통합한
+                사내 업무 자동화 플랫폼
               </Description>
               <InfoCard>
                 <StackTitle>기술 스택</StackTitle>
                 <TechStack>
                   <li>React</li>
+                  <li>JavaScript</li>
+                  <li>Styled-Components</li>
+                  <li>TanStack React Query</li>
+                  <li>Zustand</li>
                   <li>Node.js</li>
+                  <li>Express</li>
                   <li>Supabase</li>
-                  <li>Supabase Auth</li>
-                  <li>pgvector</li>
+                  <li>PostgreSQL / pgvector</li>
                   <li>Gemini AI</li>
-                  <li>Cookie</li>
-                  <li>bcrypt</li>
-                  <li>Styled Components</li>
-                  <li>React Query</li>
                   <li>Vercel</li>
-                </TechStack>
-              </InfoCard>
-              <InfoCard>
-                <StackTitle>외부 서비스 연동 계획</StackTitle>
-                <TechStack>
-                  <li>GitHub</li>
-                  <li>Jira</li>
-                  <li>Discord Webhook</li>
-                  <li>Notion API</li>
-                  <li>Cron</li>
                 </TechStack>
               </InfoCard>
             </Left>
             <Right>
               <SummaryBox>
-                반복적인 사내 업무를 자동화하고, 구성원이 Trigger → Action 흐름을
-                직접 제어할 수 있는 웹 플랫폼을 개발 중입니다. 요구사항을 바탕으로
-                페이지별로 기능을 구현할 예정입니다.
+                다양한 문서의 텍스트 추출부터 임베딩, 벡터 검색, AI 답변 생성까지
+                연결하고, 역할별 권한과 자동화 실행 이력을 관리하는 프로젝트입니다.
               </SummaryBox>
-              <SectionTitle>주요 기능 개발 예정</SectionTitle>
+              <SectionTitle>주요 기능</SectionTitle>
               <BulletList>
-                <li>이메일 로그인, 팀장 - 팀원 권한 분리, 가입 대기 팀원 승인</li>
-                <li>PDF·Word·PPT 업로드 및 텍스트 추출, 사내 공지 등록과 디스코드·노션 알림 자동화</li>
-                <li>pgvector 기반 사내 문서 검색과 Gemini AI 고객 응대</li>
-                <li>대화의 핵심 문의, 조치 사항, 추가 확인 여부 자동 요약 및 중요 문의 관리자 알림</li>
-                <li>GitHub·Jira 웹훅과 Cron 기반 워크플로우, DB 적재 및 신규 입사자 온보딩 자동화</li>
-                <li>실행 성공·실패, 실행 시각 소요 시간 및 에러 로그와 가입 대기 현황을 확인하는 대시보드</li>
+                <li>PDF·Word·PPT·Excel 파일 업로드 및 내용 자동 요약</li>
+                <li>문서 조회·수정·삭제·다운로드와 처리 실패 시 재시도</li>
+                <li>사내 문서를 참고하는 AI 상담, 대화 내역 확인 및 상담 내용 요약</li>
+                <li>관리자의 회원 가입 승인·반려 및 구성원 권한 관리</li>
+                <li>자동화 작업 등록·실행·일시정지 및 노션 페이지 생성·동기화</li>
+                <li>자동화 작업의 성공·실패 여부, 소요 시간 및 오류 내용 확인</li>
               </BulletList>
-              <SectionTitle>설계 및 개발 계획</SectionTitle>
+              <SectionTitle>담당 기능</SectionTitle>
               <BulletList>
-                <li>반응형 UI를 적용하고 페이지 단위로 순차 개발</li>
-                <li>Vercel Cron 또는 외부 Cron의 API 호출 방식으로 정기 작업 실행</li>
-                <li>서버리스 환경에 맞춘 DB 연결 재사용 및 커넥션 풀 최적화</li>
+                <li>인증·권한 관리와 Supabase 기반 비동기 문서 처리 구성</li>
+                <li>문서 청크 분리·임베딩·유사도 검색 기반 AI 상담 구현</li>
+                <li>워크플로우 데이터 구조 및 실행 결과 기록 구현</li>
               </BulletList>
+              <SectionTitle>이슈 및 해결 접근</SectionTitle>
+              <ProblemSolution>
+                <strong>문서 형식마다 다른 데이터 추출 방식</strong><br />
+                PDF·Word·PPT·Excel에 파일별 파서를 적용해 텍스트와 시트 데이터를
+                추출하고, AI 요약과 문서 검색으로 연결했습니다.<br /><br />
+                <strong>사내 문서에 없는 AI 답변 생성 가능성</strong><br />
+                문서를 청크로 분리하고 Gemini Embedding과 pgvector 유사도 검색을
+                적용해, 관련 문서를 근거로 응답하고 참고 문서를 함께 제공합니다.<br /><br />
+                <strong>자동화 실패 원인과 실행 이력 추적</strong><br />
+                실행 성공·실패 상태, 소요 시간, 에러 메시지와 작업 결과를 기록하여
+                실행 로그 화면에서 확인할 수 있도록 구성했습니다.
+              </ProblemSolution>
+              <SectionTitle>개선 과제 및 해결 방안</SectionTitle>
+              <BulletList>
+                <li>서버리스의 장시간 작업 제약: DB 작업 상태 관리와 별도 작업 큐·워커 도입</li>
+                <li>비정형 엑셀의 컬럼·타입 불일치: 시트·셀 분석을 바탕으로 AI 매핑과 데이터 검증 고도화</li>
+                <li>외부 웹훅 중복·실패 가능성: 연동 확장 시 이벤트 ID 기반 중복 방지와 재시도 정책 도입</li>
+                <li>서버 측 권한 검증 강화: 관리자 권한 부여 제한, API별 RBAC 검증과 JWT 환경 변수 관리</li>
+              </BulletList>
+              <ProblemSolution>
+                README에 정리된 기술적 과제와 개선 방향을 바탕으로 작성했으며,
+                실제 장애 발생 이력을 의미하지 않습니다.
+              </ProblemSolution>
+              <ButtonGroup>
+                <LinkButton href="https://github.com/susuholee/Suho_Coffee" target="_blank" rel="noopener noreferrer">
+                  <FaGithub /> GitHub
+                </LinkButton>
+                <LinkButton href="https://github.com/susuholee/Suho_Coffee/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+                  <FiExternalLink /> 기술 문서
+                </LinkButton>
+                <LinkButton href="https://suho-coffee.vercel.app/" target="_blank" rel="noopener noreferrer">
+                  <FiExternalLink /> 배포
+                </LinkButton>
+              </ButtonGroup>
             </Right>
           </ProjectCard>
 
@@ -724,10 +648,10 @@ const ProjectsSection = ({ projectFilter, setProjectFilter }) => {
                 TanStack React Query의 캐싱 메커니즘과 Stale-While-Revalidate 전략을 활용하고, API 응답 데이터를 가공하는 로직을 커스텀 훅으로 모듈화하여 실시간 정합성 유지
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/DayCanvas" target="_blank">
+                <LinkButton href="https://github.com/susuholee/DayCanvas" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
-                <LinkButton href="https://day-canvas.vercel.app" target="_blank">
+                <LinkButton href="https://day-canvas.vercel.app" target="_blank" rel="noopener noreferrer">
                   <FiExternalLink /> 배포
                 </LinkButton>
               </ButtonGroup>
@@ -786,8 +710,8 @@ const ProjectsSection = ({ projectFilter, setProjectFilter }) => {
               </BulletList>
               <PromptBox>
                 <PromptTab>
-                  <PromptTabItem active={travelTab === "design"} onClick={() => setTravelTab("design")}>프롬프트 설계</PromptTabItem>
-                  <PromptTabItem active={travelTab === "result"} onClick={() => setTravelTab("result")}>검토 & 개선</PromptTabItem>
+                  <PromptTabItem aria-pressed={travelTab === "design"} $active={travelTab === "design"} onClick={() => setTravelTab("design")}>프롬프트 설계</PromptTabItem>
+                  <PromptTabItem aria-pressed={travelTab === "result"} $active={travelTab === "result"} onClick={() => setTravelTab("result")}>검토 & 개선</PromptTabItem>
                 </PromptTab>
                 <PromptContent>
                   {travelTab === "design" ? (
@@ -828,10 +752,10 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
               </PromptBox>
 
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/AI_Travel_Project" target="_blank">
+                <LinkButton href="https://github.com/susuholee/AI_Travel_Project" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
-                <LinkButton href="https://travel-lab.vercel.app" target="_blank">
+                <LinkButton href="https://travel-lab.vercel.app" target="_blank" rel="noopener noreferrer">
                   <FiExternalLink /> 배포
                 </LinkButton>
               </ButtonGroup>
@@ -898,10 +822,10 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
                 양방향 관계와 알림 생성 로직을 하나의 트랜잭션으로 처리
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/NewSive_Project" target="_blank">
+                <LinkButton href="https://github.com/susuholee/NewSive_Project" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
-                <LinkButton href="https://www.newsive.store" target="_blank">
+                <LinkButton href="https://www.newsive.store" target="_blank" rel="noopener noreferrer">
                   <FiExternalLink /> 배포
                 </LinkButton>
               </ButtonGroup>
@@ -964,7 +888,7 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
                 전역 레이아웃으로 로직 이동 및 조건 분기 처리
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/DID_project_Client" target="_blank">
+                <LinkButton href="https://github.com/susuholee/DID_project_Client" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
               </ButtonGroup>
@@ -1026,7 +950,7 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
                 워크스페이스를 모달 및 탭 구조로 분리
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/Notionary_Project" target="_blank">
+                <LinkButton href="https://github.com/susuholee/Notionary_Project" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
               </ButtonGroup>
@@ -1087,10 +1011,10 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
                 회원 수 기준 마커 크기 차등 적용
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/scoop_project/tree/susu" target="_blank">
+                <LinkButton href="https://github.com/susuholee/scoop_project/tree/susu" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
-                <LinkButton href="https://joinscoop.store" target="_blank">
+                <LinkButton href="https://joinscoop.store" target="_blank" rel="noopener noreferrer">
                   <FiExternalLink /> 배포
                 </LinkButton>
               </ButtonGroup>
@@ -1151,10 +1075,10 @@ trim() 처리를 추가하고, 이메일 형식 및 닉네임 유효성 검증 �
                 JWT 기반 인증 필요성 인지 및 이후 프로젝트에 반영
               </ProblemSolution>
               <ButtonGroup>
-                <LinkButton href="https://github.com/susuholee/NodeConnect_project" target="_blank">
+                <LinkButton href="https://github.com/susuholee/NodeConnect_project" target="_blank" rel="noopener noreferrer">
                   <FaGithub /> GitHub
                 </LinkButton>
-                <LinkButton href="https://nodeconnectproject.vercel.app/" target="_blank">
+                <LinkButton href="https://nodeconnectproject.vercel.app/" target="_blank" rel="noopener noreferrer">
                   <FiExternalLink /> 배포
                 </LinkButton>
               </ButtonGroup>

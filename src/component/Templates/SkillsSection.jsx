@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
+import { motion } from "framer-motion";
 import { SiOpenai } from "react-icons/si";
 import {
   javascript,
@@ -22,91 +23,39 @@ import {
 } from "../../assets/icons";
 
 const Section = styled.section`
-  background: #f7f7f7;
+background: #f8fafc; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb;
 `;
 
 const Inner = styled.div`
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 7rem 2rem;
+max-width: 1280px; margin: auto; padding: 100px 48px; display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.3fr); gap: 80px; align-items: start; @media(max-width: 850px) { padding: 64px 24px; grid-template-columns: 1fr; gap: 32px; }
 `;
 
 const SectionLabel = styled.p`
-  text-align: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  margin-bottom: 0.7rem;
+  font-size: .72rem; font-weight: 700; letter-spacing: .16em; color: #2563eb; margin-bottom: 14px;
 `;
 
 const Title = styled.h2`
-  font-size: 2.2rem;
-  font-weight: 800;
-  text-align: center;
-  color: #0f172a;
-  margin-bottom: 0.7rem;
+font-size: clamp(2rem,3.5vw,3rem); line-height: 1.3; letter-spacing: -.05em; color: #18181b; margin-bottom: 20px;
 `;
 
 const Description = styled.p`
-  text-align: center;
-  font-size: 0.95rem;
-  color: #6b7280;
-  margin-bottom: 4.5rem;
+  color: #64748b; font-size: .95rem; margin-bottom: 32px;
 `;
 
-const CategoryRow = styled.div`
-  display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 2rem;
-  align-items: start;
-  padding: 2rem 0;
-  border-top: 1px solid #f1f5f9;
-
-  &:last-child { border-bottom: 1px solid #f1f5f9; }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
+const CategoryRow = styled(motion.div)`
+padding: 24px 0; border-top: 1px solid #e2e8f0; &:last-child { border-bottom: 1px solid #e2e8f0; }
 `;
 
 const CategoryLabel = styled.h3`
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #3D7EAA;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding-top: 0.5rem;
+  font-size: .75rem; color: #64748b; letter-spacing: .06em; margin-bottom: 20px;
 `;
 
 const CardGrid = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
+display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; @media(max-width: 520px) { grid-template-columns: 1fr; }
 `;
 
 const Card = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 0.9rem 1.2rem;
-  min-width: 200px;
-  max-width: 260px;
-  flex: 1;
-  transition: all 0.22s ease;
-  cursor: default;
-
-  &:hover {
-    border-color: #3D7EAA;
-    background: #fff;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(61,126,170,0.12);
-  }
+display: flex; gap: 12px; padding: 16px; background: white; border: 1px solid #e5e7eb; border-radius: 10px; transition: border-color .2s, transform .2s; &:hover { border-color: #93c5fd; transform: translateY(-3px); }
 `;
 
 const Icon = styled.img`
@@ -142,9 +91,7 @@ const Name = styled.p`
 `;
 
 const Used = styled.p`
-  font-size: 0.75rem;
-  color: #6b7280;
-  line-height: 1.45;
+  font-size: .8rem; color: #64748b; line-height: 1.6;
 `;
 
 const SKILLS = [
@@ -213,23 +160,39 @@ const SKILLS = [
   },
 ];
 
+const FilterRow = styled.div`
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px;
+  button { padding: 10px 20px; border: 1px solid #e2e8f0; border-radius: 10px; color: #475569; background: transparent; cursor: pointer; transition: background .2s; }
+  button[aria-pressed="true"] { background: #a21caf; color: #fff; border-color: #a21caf; }
+  button:hover { border-color: #a21caf; }
+`;
+const GroupGrid = styled.div`
+display: flex; flex-direction: column; gap: 0;
+`;
+
+const SkillsIntro = styled.div`position: sticky; top: 120px; @media(max-width: 850px) { position: static; }`;
 const SkillsSection = () => {
+  const [category, setCategory] = useState("전체");
   return (
-    <Section id="skills">
+    <Section id="skills" tabIndex={-1}>
       <Inner>
-        <SectionLabel>Skills</SectionLabel>
-        <Title>기술 스택</Title>
+        <SkillsIntro><SectionLabel>03 / TOOLKIT</SectionLabel>
+        <Title>아이디어에 맞는 도구들.</Title>
         <Description>
           실제 프로젝트에서 문제를 해결하며 활용한 기술과 개발 도구입니다.
         </Description>
 
-        {SKILLS.map((group) => (
-          <CategoryRow key={group.title}>
+        <FilterRow aria-label="기술 분야 선택">
+          {["전체", "웹 개발", "AI 도구"].map((label) => <button key={label} aria-pressed={category === label} onClick={() => setCategory(label)}>{label}</button>)}
+        </FilterRow></SkillsIntro>
+        <GroupGrid>
+        {SKILLS.filter((group) => category === "전체" || (category === "AI 도구" ? group.title.startsWith("AI") : !group.title.startsWith("AI"))).map((group) => (
+          <CategoryRow key={group.title} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .1 }} transition={{ duration: .4 }}>
             <CategoryLabel>{group.title}</CategoryLabel>
             <CardGrid>
               {group.items.map((skill) => (
                 <Card key={skill.name}>
-                  {skill.img && <Icon src={skill.img} alt={skill.name} />}
+                  {skill.img && <Icon loading="lazy" src={skill.img} alt={skill.name} />}
                   {skill.icon && (
                     <ToolIcon aria-hidden="true">
                       <skill.icon />
@@ -244,6 +207,7 @@ const SkillsSection = () => {
             </CardGrid>
           </CategoryRow>
         ))}
+        </GroupGrid>
       </Inner>
     </Section>
   );

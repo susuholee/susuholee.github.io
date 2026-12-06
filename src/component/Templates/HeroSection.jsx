@@ -1,239 +1,93 @@
 import styled from "styled-components";
-import { Link } from "react-scroll";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { FiArrowUpRight, FiArrowDown, FiCode, FiPlay } from "react-icons/fi";
 import { FaGithub } from "react-icons/fa";
 import profileImg from "../../assets/myprofile.jpg";
 
 const Section = styled.section`
-  min-height: 100vh;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  border-bottom: 1px solid #f0f0f0;
+background: #fff; position: relative; border-bottom: 1px solid #e5e7eb;
 `;
-
 const Container = styled.div`
-  max-width: 1100px;
-  width: 100%;
-  padding: 8rem 2rem 7rem;
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 5rem;
-  align-items: center;
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-    gap: 3rem;
-    text-align: center;
-    padding: 7rem 1.5rem 5rem;
-  }
+max-width: 1200px; margin: auto; padding: 150px 40px 80px;
+display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); gap: 72px; align-items: center;
+@media(max-width: 850px) { padding: 120px 24px 56px; gap: 36px; grid-template-columns: 1fr; }
 `;
-
-const ProfileWrap = styled(motion.div)`
-  width: 240px;
-  height: 240px;
-  margin: 0 auto;
-  border-radius: 50%;
-  border: 2px solid #e8e8e8;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.08);
-  overflow: hidden;
+const Intro = styled(motion.div)`
+min-width: 0; text-align: left;
 `;
-
-const ProfileImage = styled.img`
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-`;
-
-const Intro = styled(motion.div)``;
-
 const Eyebrow = styled.p`
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #3D7EAA;
-  background: rgba(61,126,170,0.08);
-  border: 1px solid rgba(61,126,170,0.18);
-  padding: 0.3rem 1rem;
-  border-radius: 999px;
-  margin-bottom: 1.4rem;
+font-size: .7rem; letter-spacing: .18em; color: #64748b; margin-bottom: 28px; text-transform: uppercase;
 `;
-
 const Heading = styled.h1`
-  font-size: 3rem;
-  font-weight: 800;
-  line-height: 1.2;
-  color: #18181b;
-  margin-bottom: 1.4rem;
-
-  span { color: #3D7EAA; }
-
-  @media (max-width: 768px) { font-size: 2.2rem; }
+font-size: clamp(2.4rem,4.5vw,4rem); letter-spacing: -.055em; font-weight: 750; line-height: 1.3; color: #18181b; margin-bottom: 24px; word-break: keep-all;
+span { display: block; }
+em { color: #2563eb; font-style: normal; }
 `;
-
+const Name = styled.p`
+font-size: .8rem; color: #64748b; font-weight: 500; letter-spacing: .08em; margin-bottom: 24px;
+`;
 const SubText = styled.p`
-  font-size: 1rem;
-  line-height: 1.85;
-  color: #71717a;
-  max-width: 520px;
-
-  @media (max-width: 900px) { margin: 0 auto; }
+max-width: 500px; font-size: .95rem; color: #64748b; line-height: 1.9; word-break: keep-all;
 `;
-
-const MainStack = styled.p`
-  margin-top: 1.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #3f3f46;
-
-  span {
-    color: #3D7EAA;
-    font-weight: 700;
-  }
-`;
-
 const Actions = styled.div`
-  margin-top: 2.5rem;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  @media (max-width: 900px) { justify-content: center; }
+display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px;
 `;
-
-const PrimaryButton = styled(Link)`
-  padding: 0.8rem 2rem;
-  border-radius: 999px;
-  background: #3D7EAA;
-  color: #fff;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  border: 2px solid #3D7EAA;
-  transition: all 0.25s ease;
-
-  &:hover {
-    background: #5592B8;
-    border-color: #5592B8;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(61,126,170,0.3);
-  }
+const Action = styled(motion.a)`
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 15px 20px;
+  border-radius: 12px; font-size: .85rem; font-weight: 650; color: ${({ $primary }) => $primary ? '#fff' : '#18181b'};
+  background: ${({ $primary }) => $primary ? '#a21caf' : '#fff9'}; border: 1px solid #18181b20;
+  transition: background .2s, color .2s;
+  &:hover { background: #a21caf; border-color: #a21caf; color: white; }
 `;
-
-const GhostButton = styled.a`
-  padding: 0.8rem 1.8rem;
-  border-radius: 999px;
-  border: 2px solid #e4e4e7;
-  background: #fff;
-  color: #3f3f46;
-  font-size: 0.9rem;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: all 0.25s ease;
-  font-weight: 500;
-
-  &:hover {
-    border-color: #3D7EAA;
-    color: #3D7EAA;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-  }
+const Visual = styled(motion.div)`
+width: 100%; max-width: 380px; justify-self: end; perspective: 1000px;
+@media(max-width: 850px) { grid-row: 1; justify-self: start; max-width: 280px; }
 `;
-
-const ScrollIndicator = styled(motion.div)`
-  position: absolute;
-  bottom: 2.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  color: #a1a1aa;
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  z-index: 1;
+const Portrait = styled(motion.div)`
+width: 100%; aspect-ratio: 800 / 1029; border-radius: 18px; overflow: hidden;
+background: #f8fafc; border: 1px solid #e5e7eb; box-shadow: 0 16px 48px #0f172a0a;
+img { display: block; width: 100%; height: 100%; object-fit: contain; }
 `;
-
-const ScrollLine = styled(motion.div)`
-  width: 1px;
-  height: 44px;
-  background: linear-gradient(to bottom, #a1a1aa, transparent);
+const Badge = styled.div`
+display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 2px 0;
+small { font-size: .65rem; letter-spacing: .1em; color: #64748b; }
+strong { font-size: .85rem; font-weight: 600; color: #334155; }
 `;
-
+const Bottom = styled.div`
+max-width: 1200px; margin: auto; padding: 24px 32px; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; color: #64748b; font-size: .65rem; letter-spacing: .08em; a { display: flex; align-items: center; gap: 8px; } a:hover { color: #2563eb; }
+`;
 const HeroSection = ({ setProjectFilter }) => {
-  return (
-    <Section id="hero">
-      <Container>
-        <ProfileWrap
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-        >
-          <ProfileImage src={profileImg} alt="이수호 프로필" />
-        </ProfileWrap>
-
-        <Intro
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
-        >
-          <Eyebrow>AI Specialist & Creator</Eyebrow>
-
-          <Heading>
-            AI 기술로 개발부터 영상까지<br />
-            <span>혁신하는 크리에이터 이수호</span>
-          </Heading>
-
-          <SubText>
-            기술의 한계를 넘나들며 개발과 영상 제작의 패러다임을 변화시킵니다.
-            생성형 AI와 최신 기술 스택을 활용하여,
-            아이디어를 신속하게 프로토타이핑하고 감각적인 스토리와 실용적인 코드로 구현하는 융합형 크리에이티브를 지향합니다.
-          </SubText>
-
-          <MainStack>
-            주요 도구: <span>Google FLOW</span>
-          </MainStack>
-
-          <Actions>
-            <PrimaryButton to="projects" smooth duration={500} onClick={() => setProjectFilter("video")}>
-              영상 프로젝트 보기
-            </PrimaryButton>
-            <PrimaryButton to="projects" smooth duration={500} onClick={() => setProjectFilter("web")}>
-              개발 프로젝트 보기
-            </PrimaryButton>
-            <GhostButton
-              href="https://github.com/susuholee"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <FaGithub size={16} /> GitHub
-            </GhostButton>
-          </Actions>
-        </Intro>
-      </Container>
-
-      <ScrollIndicator
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-      >
-        <ScrollLine
-          animate={{ scaleY: [0, 1, 0], originY: 0 }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-        />
-        scroll
-      </ScrollIndicator>
-    </Section>
-  );
+  const reduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const rotateX = useSpring(y, { stiffness: 120, damping: 20 });
+  const rotateY = useSpring(x, { stiffness: 120, damping: 20 });
+  const reset = () => { x.set(0); y.set(0); };
+  return <Section id="hero" tabIndex={-1}>
+    <Container>
+      <Intro initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }}>
+        <Eyebrow>LEE SUHO — PORTFOLIO</Eyebrow>
+        <Heading>AI로 만들고,<span>코드로 연결하는</span><span>크리에이터 <em>이수호</em>입니다.</span></Heading>
+        <Name>WEB DEVELOPMENT / AI VIDEO CREATION</Name>
+        <SubText>AI 기술로 개발부터 영상까지. 생성형 AI와 최신 기술 스택을 활용해 아이디어를 빠르게 구현하고, 감각적인 스토리와 실용적인 코드로 완성합니다.</SubText>
+        <Actions>
+          <Action $primary href="#projects" whileHover={{ y: -4 }} whileTap={{ scale: .97 }} onClick={() => setProjectFilter("web")}><FiCode /> 개발 프로젝트 <FiArrowUpRight /></Action>
+          <Action href="#projects" whileHover={{ y: -4 }} whileTap={{ scale: .97 }} onClick={() => setProjectFilter("video")}><FiPlay /> 영상 프로젝트 <FiArrowUpRight /></Action>
+        </Actions>
+      </Intro>
+      <Visual initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, delay: .15 }}
+        onPointerMove={(event) => {
+          if (reduced || event.pointerType !== "mouse") return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          x.set(((event.clientX - rect.left) / rect.width - .5) * 10);
+          y.set(-((event.clientY - rect.top) / rect.height - .5) * 10);
+        }} onPointerLeave={reset}>
+        <Portrait style={{ rotateX, rotateY }}><img src={profileImg} alt="이수호 프로필 사진" width="800" height="1029" fetchPriority="high" /></Portrait>
+        
+        <Badge><strong>이수호 · LEE SUHO</strong><small>DEVELOPER & CREATOR</small></Badge>
+      </Visual>
+    </Container>
+    <Bottom><span>CREATIVE THINKING. PRACTICAL MAKING.</span><a href="https://github.com/susuholee" target="_blank" rel="noopener noreferrer"><FaGithub /> GITHUB <FiArrowUpRight /></a><a href="#projects">EXPLORE MY WORK <FiArrowDown /></a></Bottom>
+  </Section>;
 };
-
 export default HeroSection;

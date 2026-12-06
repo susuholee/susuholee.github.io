@@ -1,79 +1,40 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-scroll";
+import { useRef } from "react";
 import styled from "styled-components";
 import { FiMenu, FiX } from "react-icons/fi";
 
 const Nav = styled.nav`
-  position: fixed;
-  top: 0;
-  width: 100%;
-  background: ${({ $scrolled }) =>
-    $scrolled ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0)"};
-  backdrop-filter: ${({ $scrolled }) => ($scrolled ? "blur(14px)" : "none")};
-  border-bottom: ${({ $scrolled }) =>
-    $scrolled ? "1px solid rgba(0,0,0,0.07)" : "1px solid transparent"};
-  box-shadow: ${({ $scrolled }) =>
-    $scrolled ? "0 2px 12px rgba(0,0,0,0.06)" : "none"};
-  padding: ${({ $scrolled }) => ($scrolled ? "0.6rem 0" : "1rem 0")};
-  transition: all 0.3s ease;
-  z-index: 1000;
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 40px); max-width: 1184px;
+  background: ${({ $scrolled }) => $scrolled ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.88)'};
+  backdrop-filter: blur(20px); border: 1px solid #e2e8f0; border-radius: 18px; padding: 10px 0;
+  box-shadow: 0 8px 32px #18181b08; z-index: 1000; transition: background .3s, box-shadow .3s;
+  @media(max-width: 600px) { top: 10px; width: calc(100% - 24px); }
 `;
 
 const NavInner = styled.div`
-  max-width: 1140px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+  @media(max-width: 600px) { padding: 0 16px; }
 `;
 
-const Logo = styled.div`
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #18181b;
-  cursor: pointer;
+const Logo = styled.a`
+  font-size: 1.6rem; font-weight: 850; letter-spacing: -.06em; color: #18181b;
 `;
 
 const NavMenu = styled.div`
-  display: flex;
-  gap: 2rem;
-
-  @media (max-width: 768px) { display: none; }
+  display: flex; gap: 4px; @media(max-width: 768px) { display: none; }
 `;
 
-const NavLink = styled(Link)`
-  position: relative;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #52525b;
-  cursor: pointer;
-  padding: 0.4rem 0;
-  transition: color 0.2s ease;
-
-  &:hover { color: #3D7EAA; }
-
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    width: 100%;
-    height: 2px;
-    background: #3D7EAA;
-    transform: scaleX(0);
-    transition: transform 0.25s ease;
-    transform-origin: center;
-  }
-
-  &:hover::after { transform: scaleX(1); }
-  &.active { color: #3D7EAA; font-weight: 600; }
-  &.active::after { transform: scaleX(1); }
+const NavLink = styled.a`
+  font-size: .8rem; font-weight: 600; color: #64748b; padding: 10px 16px; border-radius: 10px;
+  transition: background .2s, color .2s;
+  &:hover { background: #f1f5f9; color: #18181b; }
+  &[aria-current="location"] { background: #18181b; color: #ffffff; }
 `;
 
 const MenuButton = styled.button`
   display: none;
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
   cursor: pointer;
@@ -83,75 +44,87 @@ const MenuButton = styled.button`
 `;
 
 const MobileMenu = styled.div`
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  background: rgba(255,255,255,0.96);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(0,0,0,0.07);
-  padding: 1.4rem 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
-  animation: fadeDown 0.22s ease;
-
-  @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  position: absolute; top: calc(100% + 8px); left: 0; width: 100%; padding: 16px;
+  display: flex; flex-direction: column; gap: 6px; background: #ffffff; border: 1px solid #e2e8f0;
+  border-radius: 18px; box-shadow: 0 20px 40px #18181b18;
+  @media(min-width: 769px) { display: none; }
 `;
 
-const MobileLink = styled(Link)`
-  font-size: 1rem;
-  font-weight: 500;
-  color: #3f3f46;
-  cursor: pointer;
-
-  &.active { color: #3D7EAA; font-weight: 600; }
+const MobileLink = styled.a`
+  padding: 12px 16px; border-radius: 10px; color: #475569; font-weight: 600;
+  &[aria-current="location"] { background: #f1f5f9; color: #2563eb; }
 `;
+
+const sections = [["hero", "홈"], ["projects", "프로젝트"], ["about", "소개"], ["skills", "기술"], ["contact", "연락"]];
 
 const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("hero");
+  const [progress, setProgress] = useState(0);
+  const menuButton = useRef(null);
+  const nav = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const update = () => {
+      setScrolled(window.scrollY > 10);
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(height > 0 ? Math.min(1, window.scrollY / height) : 0);
+      const current = sections.filter(([id]) => document.getElementById(id)?.getBoundingClientRect().top <= 130);
+      setActive(current.at(-1)?.[0] || "hero");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
   }, []);
 
-  const handleLogoClick = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  useEffect(() => {
+    if (!open) return;
+    const close = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const outside = (event) => { if (!nav.current?.contains(event.target)) setOpen(false); };
+    const resize = () => { if (window.innerWidth > 768) setOpen(false); };
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("resize", resize);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("resize", resize);
+    };
+  }, [open]);
+
+  const navigate = (id) => {
     setOpen(false);
+    document.getElementById(id)?.focus({ preventScroll: true });
   };
 
   return (
-    <Nav $scrolled={scrolled}>
+    <Nav ref={nav} $scrolled={scrolled || open} aria-label="주요 메뉴">
+      <div aria-hidden="true" style={{ position: "absolute", bottom: 0, left: "3%", height: 2, width: "94%", background: "#2563eb", transform: `scaleX(${progress})`, transformOrigin: "left" }} />
       <NavInner>
-        <Logo onClick={handleLogoClick}>Suho</Logo>
-
+        <Logo href="#hero" onClick={() => navigate("hero")} aria-label="Suho 홈으로">Suho<span style={{ color: "#2563eb" }}>.</span></Logo>
         <NavMenu>
-          <NavLink to="hero"     smooth duration={500} spy activeClass="active">홈</NavLink>
-          <NavLink to="about"    smooth duration={500} spy activeClass="active">소개</NavLink>
-          <NavLink to="skills"   smooth duration={500} spy activeClass="active">기술</NavLink>
-          <NavLink to="projects" smooth duration={500} spy activeClass="active">프로젝트</NavLink>
+          {sections.map(([id, label]) => <NavLink key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => navigate(id)}>{label}</NavLink>)}
         </NavMenu>
-
-        <MenuButton onClick={() => setOpen(!open)}>
+        <MenuButton ref={menuButton} aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)}>
           {open ? <FiX size={22} /> : <FiMenu size={22} />}
         </MenuButton>
       </NavInner>
-
-      {open && (
-        <MobileMenu>
-          <MobileLink to="hero"     smooth duration={500} spy onClick={() => setOpen(false)}>홈</MobileLink>
-          <MobileLink to="about"    smooth duration={500} spy onClick={() => setOpen(false)}>소개</MobileLink>
-          <MobileLink to="skills"   smooth duration={500} spy onClick={() => setOpen(false)}>기술</MobileLink>
-          <MobileLink to="projects" smooth duration={500} spy onClick={() => setOpen(false)}>프로젝트</MobileLink>
-        </MobileMenu>
-      )}
+      {open && <MobileMenu id="mobile-menu">
+        {sections.map(([id, label]) => <MobileLink key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined} onClick={() => navigate(id)}>{label}</MobileLink>)}
+      </MobileMenu>}
     </Nav>
   );
 };
